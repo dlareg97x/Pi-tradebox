@@ -1,0 +1,45 @@
+# Core Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+websockets==12.0
+starlette==0.27.0
+
+# Trading
+freqtrade==2023.11
+ccxt==4.1.48
+pandas==2.1.3
+numpy==1.24.4
+TA-Lib==0.4.28
+
+# Machine Learning
+scikit-learn==1.3.2
+pmdarima==2.0.4
+joblib==1.3.2
+
+# Database & Cache
+redis==5.0.1
+aioredis==2.0.1
+
+# Monitoring
+prometheus-client==0.19.0
+psutil==5.9.6
+
+# Security
+cryptography==41.0.7
+PyJWT==2.8.0
+passlib[bcrypt]==1.7.4
+
+# HTTP Client
+aiohttp==3.9.1
+httpx==0.25.2
+
+# Utils
+pydantic==2.5.0
+python-multipart==0.0.6
+python-dotenv==1.0.0
+
+# Date/Time
+python-dateutil==2.8.2
+
+# Async
+asyncio==3.4.3
