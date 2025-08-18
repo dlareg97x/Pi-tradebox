@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    
+    <title>TradBox v2.0 - Interface Tesla-Style</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* ═══ VARIABLES CSS TESLA-STYLE ═══ */
+        :root {
+            --primary-bg: #000000;
+            --secondary-bg: #111111;
+            --accent-bg: #1a1a1a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --text-muted: #888888;
+            --accent-blue: #4a9eff;
+            --accent-green: #00ff88;
+            --accent-red: #ff4757;
+            --accent-orange: #ffa726;
+            --accent-purple: #ab47bc;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #00ff88 0%, #00c851 100%);
+            --gradient-danger: linear-gradient(135deg, #ff4757 0%, #c44569 100%);
+            --gradient-warning: linear-gradient(135deg, #ffa726 0%, #ff7043 100%);
+            --shadow-glow: 0 0 20px rgba(74, 158, 255, 0.3);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --border-radius: 16px;
+            --border-radius-lg: 24px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ═══ RESET ET BASE ═══ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        /* ═══ GLASSMORPHISM CONTAINERS ═══ */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .glass-lg {
+            border-radius: var(--border-radius-lg);
+        }
+
+        /* ═══ LAYOUT PRINCIPAL ═══ */
+        .main-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--secondary-bg);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ═══ HEADER ═══ */
+        .header {
+            height: 80px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            padding: 0 32px;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: var(--transition);
+        }
+
+        .sidebar.collapsed .logo-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        /* ═══ NAVIGATION ═══ */
+        .nav-menu {
+            flex: 1;
+            padding: 24px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 24px;
+            margin: 4px 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--glass-bg);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: var(--glass-bg);
+            border: 1px solid var(--accent-blue);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: var(--accent-blue);
+            border-radius: 2px;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--accent-blue);
+        }
+
+        .nav-text {
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        /* ═══ MAIN CONTENT ═══ */
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            background: radial-gradient(circle at top right, rgba(74, 158, 255, 0.1) 0%, transparent 50%);
+        }
+
+        /* ═══ CARDS SYSTÈME ═══ */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            padding: 24px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 64px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* ═══ BOTS GRID ═══ */
+        .bots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+        }
+
+        .bot-card {
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .bot-card.active::before {
+            background: var(--gradient-success);
+        }
+
+        .bot-card.standby::before {
+            background: var(--gradient-warning);
+        }
+
+        .bot-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 20px;
+        }
+
+        .bot-name {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .bot-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .status-standby {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        .status-error {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .bot-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 16px;
+            background: var(--accent-bg);
+            border-radius: 12px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .positive {
+            color: var(--accent-green);
+        }
+
+        .negative {
+            color: var(--accent-red);
+        }
+
+        /* ═══ ACTIONS RAPIDES ═══ */
+        .quick-actions {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 1000;
+        }
+
+        .action-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+        }
+
+        .btn-emergency {
+            background: var(--gradient-danger);
+        }
+
+        .btn-settings {
+            background: var(--gradient-warning);
+        }
+
+        /* ═══ MODAL TESLA-STYLE ═══ */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 32px;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        /* ═══ FORMULAIRES ═══ */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--accent-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* ═══ ANIMATIONS ═══ */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .loading {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                z-index: 1500;
+                height: 100vh;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .main-container {
+                margin-left: 0;
+            }
+
+            .content-area {
+                margin-left: 0;
+            }
+
+            .main-content {
+                padding: 16px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .bots-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .quick-actions {
+                bottom: 16px;
+                right: 16px;
+            }
+        }
+
+        /* ═══ PROGRESS BARS ═══ */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--accent-bg);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-success {
+            background: var(--gradient-success);
+        }
+
+        .progress-warning {
+            background: var(--gradient-warning);
+        }
+
+        .progress-danger {
+            background: var(--gradient-danger);
+        }
+
+        /* ═══ CHARTS PLACEHOLDERS ═══ */
+        .chart-container {
+            height: 200px;
+            background: var(--accent-bg);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+
+        /* ═══ STATUS INDICATORS ═══ */
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .dot-green {
+            background: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .dot-red {
+            background: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red);
+        }
+
+        .dot-orange {
+            background: var(--accent-orange);
+            box-shadow: 0 0 8px var(--accent-orange);
+        }
+
+        /* ═══ HAPTIC FEEDBACK SIMULATION ═══ */
+        .haptic {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
+        }
+
+        .haptic:active {
+            transform: scale(0.9);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <div class="logo-text">TradBox v2.0</div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active haptic" data-tab="dashboard">
+                    <div class="nav-icon"><i class="fas fa-home"></i></div>
+                    <div class="nav-text">Dashboard</div>
+                </div>
+                <div class="nav-item haptic" data-tab="bots">
+                    <div class="nav-icon"><i class="fas fa-robot"></i></div>
+                    <div class="nav-text">Bots Trading</div>
+                </div>
+                <div class="nav-item haptic" data-tab="strategies">
+                    <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="nav-text">Stratégies</div>
+                </div>
+                <div class="nav-item haptic" data-tab="monitoring">
+                    <div class="nav-icon"><i class="fas fa-tv"></i></div>
+                    <div class="nav-text">Monitoring</div>
+                </div>
+                <div class="nav-item haptic" data-tab="emergency">
+                    <div class="nav-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="nav-text">Urgence</div>
+                </div>
+                <div class="nav-item haptic" data-tab="config">
+                    <div class="nav-icon"><i class="fas fa-cog"></i></div>
+                    <div class="nav-text">Configuration</div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- ═══ CONTENT AREA ═══ -->
+        <div class="content-area">
+            <header class="header">
+                <button class="btn-secondary haptic" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div style="display: flex; align-items: center; gap: 24px;">
+                    <div class="status-indicator">
+                        <span class="status-dot dot-green"></span>
+                        <span>Système Opérationnel</span>
+                    </div>
+                    
+                    <div class="connection-status">
+                        <i class="fas fa-wifi" style="color: var(--accent-green);"></i>
+                        <span id="connectionStatus">Connecté</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <!-- ═══ DASHBOARD TAB ═══ -->
+                <div class="tab-content active" id="dashboard-tab">
+                    <div class="dashboard-grid">
+                        <div class="card glass">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <div class="card-icon" style="background: var(--gradient-success);">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    Profit Total
+                                </div>
+                            </div>
+                            <div class="card-value positive" id="totalProfit">+€1,247.82</div>
+                            <div class="card-subtitle">+12.47% depuis le début</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-success" style="width: 75%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="card glass">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <div class="card-icon" style="background: var(--gradient-primary);">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    Win Rate
+                                </div>
+                            </div>
+                            <div class="card-value" id="winRate">68.3%</div>
+                            <div class="card-subtitle">Sur 247 trades</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-success" style="width: 68%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="card glass">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <div class="card-icon" style="background: var(--gradient-warning);">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    Bots Actifs
+                                </div>
+                            </div>
+                            <div class="card-value" id="activeBots">3/6</div>
+                            <div class="card-subtitle">Market Guardian: ON</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-warning" style="width: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="card glass">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <div class="card-icon" style="background: var(--gradient-danger);">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    Drawdown Max
+                                </div>
+                            </div>
+                            <div class="card-value negative" id="maxDrawdown">-8.2%</div>
+                            <div class="card-subtitle">Limite: -15%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-success" style="width: 45%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass glass-lg">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <div class="card-icon" style="background: var(--gradient-primary);">
+                                    <i class="fas fa-chart-area"></i>
+                                </div>
+                                Performance Temps Réel
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <i class="fas fa-chart-line" style="font-size: 48px; opacity: 0.3;"></i>
+                            <span style="margin-left: 16px; opacity: 0.7;">Graphique de performance en temps réel</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══ BOTS TAB ═══ -->
+                <div class="tab-content" id="bots-tab" style="display: none;">
+                    <div class="bots-grid" id="botsGrid">
+                        <!-- Les bots seront chargés dynamiquement -->
+                    </div>
+                </div>
+
+                <!-- ═══ STRATEGIES TAB ═══ -->
+                <div class="tab-content" id="strategies-tab" style="display: none;">
+                    <div class="card glass">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <div class="card-icon" style="background: var(--gradient-purple);">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                DCA ARIMA v3 Pro
+                            </div>
+                            <div class="status-active">ACTIVE</div>
+                        </div>
+                        <p style="margin-bottom: 20px; color: var(--text-secondary);">
+                            Stratégie hybride avancée combinant DCA et analyse ARIMA pour des signaux de trading optimisés.
+                        </p>
+                        <div class="dashboard-grid">
+                            <div class="metric">
+                                <div class="metric-value positive">+15.2%</div>
+                                <div class="metric-label">ROI Moyen</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value">72.4%</div>
+                                <div class="metric-label">Win Rate</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value">4.2h</div>
+                                <div class="metric-label">Durée Moy.</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value">1.8</div>
+                                <div class="metric-label">Sharpe Ratio</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══ MONITORING TAB ═══ -->
+                <div class="tab-content" id="monitoring-tab" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="card glass">
+                            <div class="card-title">
+                                <div class="card-icon" style="background: var(--gradient-success);">
+                                    <i class="fas fa-server"></i>
+                                </div>
+                                Système
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value">94%</div>
+                                <div class="metric-label">CPU Usage</div>
+                            </div>
+                        </div>
+                        <div class="card glass">
+                            <div class="card-title">
+                                <div class="card-icon" style="background: var(--gradient-warning);">
+                                    <i class="fas fa-memory"></i>
+                                </div>
+                                Mémoire
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value">6.2GB</div>
+                                <div class="metric-label">Utilisée / 8GB</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <div class="card-icon" style="background: var(--gradient-primary);">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                                Grafana Dashboard
+                            </div>
+                        </div>
+                        <div style="text-align: center; padding: 20px;">
+                            <button class="btn btn-primary haptic" onclick="window.open('/grafana', '_blank')">
+                                <i class="fas fa-external-link-alt"></i>
+                                Ouvrir Grafana
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══ EMERGENCY TAB ═══ -->
+                <div class="tab-content" id="emergency-tab" style="display: none;">
+                    <div class="card glass" style="border: 2px solid var(--accent-red);">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <div class="card-icon" style="background: var(--gradient-danger);">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                Contrôles d'Urgence
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; gap: 16px; margin-top: 20px;">
+                            <button class="btn btn-primary haptic emergency-btn" onclick="emergencyAction('stop_all')">
+                                <i class="fas fa-stop"></i>
+                                ARRÊT D'URGENCE - TOUS LES BOTS
+                            </button>
+                            
+                            <button class="btn btn-secondary haptic emergency-btn" onclick="emergencyAction('close_positions')">
+                                <i class="fas fa-times-circle"></i>
+                                FERMER TOUTES LES POSITIONS
+                            </button>
+                            
+                            <button class="btn btn-secondary haptic emergency-btn" onclick="emergencyAction('pause_new_entries')">
+                                <i class="fas fa-pause"></i>
+                                SUSPENDRE NOUVELLES ENTRÉES
+                            </button>
+                        </div>
+                        
+                        <div style="margin-top: 24px; padding: 16px; background: rgba(255, 71, 87, 0.1); border-radius: 12px;">
+                            <p style="color: var(--accent-red); font-weight: 600;">
+                                ⚠️ ATTENTION: Ces actions sont irréversibles et stopperont immédiatement le trading.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══ CONFIG TAB ═══ -->
+                <div class="tab-content" id="config-tab" style="display: none;">
+                    <div class="card glass">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <div class="card-icon" style="background: var(--gradient-primary);">
+                                    <i class="fas fa-cog"></i>
+                                </div>
+                                Configuration API
+                            </div>
+                        </div>
+                        
+                        <form id="configForm">
+                            <div class="form-group">
+                                <label class="form-label">Clé API Binance</label>
+                                <input type="password" class="form-input" id="apiKey" placeholder="Entrez votre clé API">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Secret API Binance</label>
+                                <input type="password" class="form-input" id="apiSecret" placeholder="Entrez votre secret API">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Capital de Trading (USDC)</label>
+                                <input type="number" class="form-input" id="tradingCapital" placeholder="1000" value="1000">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Niveau de Risque</label>
+                                <select class="form-input" id="riskLevel">
+                                    <option value="low">Faible (Max 3% par trade)</option>
+                                    <option value="medium" selected>Moyen (Max 5% par trade)</option>
+                                    <option value="high">Élevé (Max 10% par trade)</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary haptic">
+                                <i class="fas fa-save"></i>
+                                Sauvegarder Configuration
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ═══ QUICK ACTIONS ═══ -->
+    <div class="quick-actions">
+        <button class="action-btn btn-emergency haptic" onclick="openModal('emergency-modal')" title="Urgence">
+            <i class="fas fa-exclamation"></i>
+        </button>
+        <button class="action-btn btn-settings haptic" onclick="openModal('settings-modal')" title="Paramètres">
+            <i class="fas fa-cog"></i>
+        </button>
+        <button class="action-btn btn-primary haptic" onclick="refreshData()" title="Actualiser">
+            <i class="fas fa-sync"></i>
+        </button>
+    </div>
+
+    <!-- ═══ LOADING INDICATOR ═══ -->
+    <div id="loadingIndicator" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3000;">
+        <div class="glass" style="padding: 32px; text-align: center;">
+            <div class="loading" style="font-size: 48px; margin-bottom: 16px;">
+                <i class="fas fa-spinner fa-spin"></i>
+            </div>
+            <div>Chargement en cours...</div>
+        </div>
+    </div>
+
+    <!-- ═══ JAVASCRIPT ═══ -->
+    <script src="tradebox_api_config.js"></script>
+    <script>
+        // ═══ VARIABLES GLOBALES ═══
+        let currentTab = 'dashboard';
+        let websocket = null;
+        let botsData = {};
+        
+        // ═══ INITIALISATION ═══
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeInterface();
+            setupEventListeners();
+            initializeWebSocket();
+            loadBotsData();
+            startDataRefresh();
+        });
+
+        // ═══ GESTION DES ONGLETS ═══
+        function initializeInterface() {
+            console.log('🚀 Initialisation TradBox v2.0 Interface');
+            
+            // Animation d'entrée
+            document.querySelector('.main-container').classList.add('slide-in');
+            
+            // Haptic feedback simulation
+            if (navigator.vibrate) {
+                document.querySelectorAll('.haptic').forEach(element => {
+                    element.addEventListener('click', () => {
+                        navigator.vibrate(50);
+                    });
+                });
+            }
+        }
+
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const tab = item.dataset.tab;
+                    switchTab(tab);
+                });
+            });
+
+            // Toggle sidebar
+            document.getElementById('toggleSidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('collapsed');
+            });
+
+            // Configuration form
+            document.getElementById('configForm').addEventListener('submit', saveConfiguration);
+        }
+
+        function switchTab(tabName) {
+            // Mise à jour navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+            // Mise à jour contenu
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById(`${tabName}-tab`).style.display = 'block';
+
+            currentTab = tabName;
+
+            // Chargement spécifique par onglet
+            if (tabName === 'bots') {
+                loadBotsData();
+            } else if (tabName === 'monitoring') {
+                loadSystemMetrics();
+            }
+        }
+
+        // ═══ WEBSOCKET TEMPS RÉEL ═══
+        function initializeWebSocket() {
+            const wsUrl = `wss://${window.location.host}/api/ws`;
+            
+            try {
+                websocket = new WebSocket(wsUrl);
+                
+                websocket.onopen = function() {
+                    console.log('✅ WebSocket connecté');
+                    updateConnectionStatus(true);
+                };
+                
+                websocket.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    handleWebSocketMessage(data);
+                };
+                
+                websocket.onclose = function() {
+                    console.log('❌ WebSocket déconnecté');
+                    updateConnectionStatus(false);
+                    // Reconnexion automatique
+                    setTimeout(initializeWebSocket, 5000);
+                };
+                
+                websocket.onerror = function(error) {
+                    console.error('❌ Erreur WebSocket:', error);
+                    updateConnectionStatus(false);
+                };
+                
+            } catch (error) {
+                console.error('❌ Erreur initialisation WebSocket:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        function handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'bot_update':
+                    updateBotData(data.bot_id, data.metrics);
+                    break;
+                case 'system_metrics':
+                    updateSystemMetrics(data.metrics);
+                    break;
+                case 'alert':
+                    showAlert(data.message, data.level);
+                    break;
+                case 'rotation':
+                    showRotationNotification(data);
+                    break;
+            }
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            const iconElement = statusElement.previousElementSibling;
+            
+            if (connected) {
+                statusElement.textContent = 'Connecté';
+                iconElement.style.color = 'var(--accent-green)';
+                iconElement.className = 'fas fa-wifi';
+            } else {
+                statusElement.textContent = 'Déconnecté';
+                iconElement.style.color = 'var(--accent-red)';
+                iconElement.className = 'fas fa-wifi-slash';
+            }
+        }
+
+        // ═══ GESTION DES DONNÉES BOTS ═══
+        async function loadBotsData() {
+            showLoading(true);
+            
+            try {
+                const response = await fetch('/api/bots/status');
+                const data = await response.json();
+                
+                if (data.success) {
+                    botsData = data.bots;
+                    renderBots();
+                    updateDashboardMetrics();
+                }
+            } catch (error) {
+                console.error('❌ Erreur chargement bots:', error);
+                showAlert('Erreur de chargement des données', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function renderBots() {
+            const container = document.getElementById('botsGrid');
+            container.innerHTML = '';
+
+            Object.values(botsData).forEach(bot => {
+                const botCard = createBotCard(bot);
+                container.appendChild(botCard);
+            });
+        }
+
+        function createBotCard(bot) {
+            const card = document.createElement('div');
+            card.className = `card glass bot-card ${bot.status}`;
+            
+            const statusClass = bot.status === 'active' ? 'status-active' : 
+                               bot.status === 'standby' ? 'status-standby' : 'status-error';
+            
+            card.innerHTML = `
+                <div class="bot-header">
+                    <div class="bot-name">${bot.name}</div>
+                    <div class="bot-status ${statusClass}">${bot.status.toUpperCase()}</div>
+                </div>
+                
+                <div class="bot-metrics">
+                    <div class="metric">
+                        <div class="metric-value ${bot.profit_ratio >= 0 ? 'positive' : 'negative'}">
+                            ${(bot.profit_ratio * 100).toFixed(2)}%
+                        </div>
+                        <div class="metric-label">Profit</div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-value">${(bot.win_rate * 100).toFixed(1)}%</div>
+                        <div class="metric-label">Win Rate</div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-value">${bot.trades_count}</div>
+                        <div class="metric-label">Trades</div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-value ${bot.drawdown >= -0.1 ? 'positive' : 'negative'}">
+                            ${(bot.drawdown * 100).toFixed(1)}%
+                        </div>
+                        <div class="metric-label">Drawdown</div>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill ${bot.profit_ratio >= 0 ? 'progress-success' : 'progress-danger'}" 
+                         style="width: ${Math.min(100, Math.abs(bot.profit_ratio) * 500)}%;"></div>
+                </div>
+                
+                <div style="margin-top: 16px; display: flex; gap: 8px;">
+                    <button class="btn btn-secondary haptic" onclick="viewBotDetails('${bot.id}')">
+                        <i class="fas fa-eye"></i> Détails
+                    </button>
+                    ${bot.status === 'active' ? 
+                        `<button class="btn btn-primary haptic" onclick="pauseBot('${bot.id}')">
+                            <i class="fas fa-pause"></i> Pause
+                        </button>` :
+                        `<button class="btn btn-primary haptic" onclick="activateBot('${bot.id}')">
+                            <i class="fas fa-play"></i> Activer
+                        </button>`
+                    }
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // ═══ ACTIONS BOTS ═══
+        async function pauseBot(botId) {
+            if (!confirm('Êtes-vous sûr de vouloir mettre en pause ce bot ?')) return;
+            
+            try {
+                const response = await fetch(`/api/bots/${botId}/pause`, { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Bot mis en pause avec succès', 'success');
+                    loadBotsData();
+                } else {
+                    showAlert('Erreur lors de la mise en pause', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Erreur pause bot:', error);
+                showAlert('Erreur de communication', 'error');
+            }
+        }
+
+        async function activateBot(botId) {
+            if (!confirm('Êtes-vous sûr de vouloir activer ce bot ?')) return;
+            
+            try {
+                const response = await fetch(`/api/bots/${botId}/activate`, { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Bot activé avec succès', 'success');
+                    loadBotsData();
+                } else {
+                    showAlert('Erreur lors de l\'activation', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Erreur activation bot:', error);
+                showAlert('Erreur de communication', 'error');
+            }
+        }
+
+        // ═══ ACTIONS D'URGENCE ═══
+        async function emergencyAction(action) {
+            const confirmMessages = {
+                'stop_all': 'ARRÊTER TOUS LES BOTS ? Cette action est irréversible !',
+                'close_positions': 'FERMER TOUTES LES POSITIONS ? Les trades seront clôturés immédiatement !',
+                'pause_new_entries': 'SUSPENDRE LES NOUVELLES ENTRÉES ? Aucun nouveau trade ne sera ouvert.'
+            };
+            
+            if (!confirm(confirmMessages[action])) return;
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`/api/emergency/${action}`, { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Action d\'urgence exécutée avec succès', 'success');
+                    loadBotsData();
+                } else {
+                    showAlert('Erreur lors de l\'exécution', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Erreur action urgence:', error);
+                showAlert('Erreur critique', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // ═══ CONFIGURATION ═══
+        async function saveConfiguration(event) {
+            event.preventDefault();
+            
+            const config = {
+                apiKey: document.getElementById('apiKey').value,
+                apiSecret: document.getElementById('apiSecret').value,
+                tradingCapital: document.getElementById('tradingCapital').value,
+                riskLevel: document.getElementById('riskLevel').value
+            };
+            
+            if (!config.apiKey || !config.apiSecret) {
+                showAlert('Veuillez renseigner toutes les clés API', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Configuration sauvegardée avec succès', 'success');
+                } else {
+                    showAlert('Erreur lors de la sauvegarde', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Erreur sauvegarde config:', error);
+                showAlert('Erreur de communication', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // ═══ UTILITAIRES ═══
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').style.display = show ? 'block' : 'none';
+        }
+
+        function showAlert(message, type = 'info') {
+            // Création notification toast style Tesla
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 16px 24px;
+                background: var(--glass-bg);
+                backdrop-filter: blur(20px);
+                border: 1px solid var(--glass-border);
+                border-radius: var(--border-radius);
+                color: var(--text-primary);
+                z-index: 3000;
+                transform: translateX(100%);
+                transition: var(--transition);
+            `;
+            
+            alert.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(alert);
+            
+            // Animation d'entrée
+            setTimeout(() => {
+                alert.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Suppression automatique
+            setTimeout(() => {
+                alert.style.transform = 'translateX(100%)';
+                setTimeout(() => alert.remove(), 300);
+            }, 3000);
+        }
+
+        function refreshData() {
+            showAlert('Actualisation des données...', 'info');
+            loadBotsData();
+            
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                websocket.send(JSON.stringify({ type: 'refresh_request' }));
+            }
+        }
+
+        function startDataRefresh() {
+            // Actualisation automatique toutes les 30 secondes
+            setInterval(() => {
+                if (currentTab === 'dashboard' || currentTab === 'bots') {
+                    loadBotsData();
+                }
+            }, 30000);
+        }
+
+        function updateDashboardMetrics() {
+            if (!botsData || Object.keys(botsData).length === 0) return;
+            
+            const bots = Object.values(botsData);
+            
+            // Calcul des métriques globales
+            const totalProfit = bots.reduce((sum, bot) => sum + (bot.profit_ratio || 0), 0);
+            const totalTrades = bots.reduce((sum, bot) => sum + (bot.trades_count || 0), 0);
+            const avgWinRate = bots.reduce((sum, bot) => sum + (bot.win_rate || 0), 0) / bots.length;
+            const maxDrawdown = Math.min(...bots.map(bot => bot.drawdown || 0));
+            const activeBots = bots.filter(bot => bot.status === 'active').length;
+            
+            // Mise à jour affichage
+            document.getElementById('totalProfit').textContent = 
+                `${totalProfit >= 0 ? '+' : ''}€${(totalProfit * 1000).toFixed(2)}`;
+            document.getElementById('winRate').textContent = `${(avgWinRate * 100).toFixed(1)}%`;
+            document.getElementById('activeBots').textContent = `${activeBots}/6`;
+            document.getElementById('maxDrawdown').textContent = `${(maxDrawdown * 100).toFixed(1)}%`;
+        }
+
+        // ═══ PWA INSTALLATION ═══
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Afficher bouton d'installation
+            const installBtn = document.createElement('button');
+            installBtn.className = 'action-btn btn-primary haptic';
+            installBtn.innerHTML = '<i class="fas fa-download"></i>';
+            installBtn.title = 'Installer l\'app';
+            installBtn.onclick = installPWA;
+            
+            document.querySelector('.quick-actions').appendChild(installBtn);
+        });
+        
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            
+            if (outcome === 'accepted') {
+                showAlert('Application installée avec succès !', 'success');
+            }
+            
+            deferredPrompt = null;
+        }
+
+        // ═══ RESPONSIVE MOBILE ═══
+        function handleResize() {
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.add('collapsed');
+            }
+        }
+        
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        console.log('✅ TradBox v2.0 Interface initialisée avec succès');
+    </script>
+</body>
+</html>

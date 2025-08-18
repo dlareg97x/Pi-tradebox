@@ -1,0 +1,30 @@
+# Dockerfile for Webhook Receiver
+FROM python:3.11-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements and install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy webhook code
+COPY webhook/ ./webhook/
+
+# Create directories
+RUN mkdir -p /app/logs
+
+# Health check endpoint
+RUN echo '#!/usr/bin/env python3\nimport sys\nimport requests\ntry:\n    response = requests.get("http://localhost:8090/health", timeout=5)\n    sys.exit(0 if response.status_code == 200 else 1)\nexcept:\n    sys.exit(1)' > /app/health_check.py
+RUN chmod +x /app/health_check.py
+
+# Expose webhook port
+EXPOSE 8090
+
+# Run Webhook Receiver
+CMD ["python", "webhook/receiver.py"]

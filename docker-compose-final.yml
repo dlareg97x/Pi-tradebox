@@ -1,0 +1,298 @@
+version: '3.8'
+
+services:
+  # ═══ NGINX SSL REVERSE PROXY ═══
+  nginx:
+    image: nginx:alpine
+    container_name: tradebox_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/logs:/var/log/nginx
+      - ./web:/usr/share/nginx/html:ro
+    depends_on:
+      - freqtrade_bot1
+      - freqtrade_bot2
+      - freqtrade_bot3
+      - grafana
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+
+  # ═══ FREQTRADE BOTS (3 ACTIFS + 3 STANDBY) ═══
+  freqtrade_bot1:
+    image: freqtradeorg/freqtrade:stable
+    container_name: tradebox_bot1_active
+    volumes:
+      - ./config:/freqtrade/config:ro
+      - ./strategies:/freqtrade/user_data/strategies:ro
+      - ./logs:/freqtrade/logs
+      - ./data:/freqtrade/user_data/data
+    environment:
+      - BOT_NAME=TradBox_Bot1_Active
+      - BOT_TYPE=active
+      - FREQTRADE_CONFIG=/freqtrade/config/config_bot1.json
+    command: trade --config /freqtrade/config/config_bot1.json --strategy DCA_ARIMA_v3_pro3
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/api/v1/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  freqtrade_bot2:
+    image: freqtradeorg/freqtrade:stable
+    container_name: tradebox_bot2_active
+    volumes:
+      - ./config:/freqtrade/config:ro
+      - ./strategies:/freqtrade/user_data/strategies:ro
+      - ./logs:/freqtrade/logs
+      - ./data:/freqtrade/user_data/data
+    environment:
+      - BOT_NAME=TradBox_Bot2_Active
+      - BOT_TYPE=active
+      - FREQTRADE_CONFIG=/freqtrade/config/config_bot2.json
+    command: trade --config /freqtrade/config/config_bot2.json --strategy DCA_ARIMA_v3_pro3
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/api/v1/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  freqtrade_bot3:
+    image: freqtradeorg/freqtrade:stable
+    container_name: tradebox_bot3_active
+    volumes:
+      - ./config:/freqtrade/config:ro
+      - ./strategies:/freqtrade/user_data/strategies:ro
+      - ./logs:/freqtrade/logs
+      - ./data:/freqtrade/user_data/data
+    environment:
+      - BOT_NAME=TradBox_Bot3_Active
+      - BOT_TYPE=active
+      - FREQTRADE_CONFIG=/freqtrade/config/config_bot3.json
+    command: trade --config /freqtrade/config/config_bot3.json --strategy DCA_ARIMA_v3_pro3
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/api/v1/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  freqtrade_bot4_standby:
+    image: freqtradeorg/freqtrade:stable
+    container_name: tradebox_bot4_standby
+    volumes:
+      - ./config:/freqtrade/config:ro
+      - ./strategies:/freqtrade/user_data/strategies:ro
+      - ./logs:/freqtrade/logs
+      - ./data:/freqtrade/user_data/data
+    environment:
+      - BOT_NAME=TradBox_Bot4_Standby
+      - BOT_TYPE=standby
+      - FREQTRADE_CONFIG=/freqtrade/config/config_bot4.json
+    command: trade --config /freqtrade/config/config_bot4.json --strategy DCA_ARIMA_v3_pro3 --dry-run
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    profiles:
+      - standby
+
+  freqtrade_bot5_standby:
+    image: freqtradeorg/freqtrade:stable
+    container_name: tradebox_bot5_standby
+    volumes:
+      - ./config:/freqtrade/config:ro
+      - ./strategies:/freqtrade/user_data/strategies:ro
+      - ./logs:/freqtrade/logs
+      - ./data:/freqtrade/user_data/data
+    environment:
+      - BOT_NAME=TradBox_Bot5_Standby
+      - BOT_TYPE=standby
+      - FREQTRADE_CONFIG=/freqtrade/config/config_bot5.json
+    command: trade --config /freqtrade/config/config_bot5.json --strategy DCA_ARIMA_v3_pro3 --dry-run
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    profiles:
+      - standby
+
+  freqtrade_bot6_standby:
+    image: freqtradeorg/freqtrade:stable
+    container_name: tradebox_bot6_standby
+    volumes:
+      - ./config:/freqtrade/config:ro
+      - ./strategies:/freqtrade/user_data/strategies:ro
+      - ./logs:/freqtrade/logs
+      - ./data:/freqtrade/user_data/data
+    environment:
+      - BOT_NAME=TradBox_Bot6_Standby
+      - BOT_TYPE=standby
+      - FREQTRADE_CONFIG=/freqtrade/config/config_bot6.json
+    command: trade --config /freqtrade/config/config_bot6.json --strategy DCA_ARIMA_v3_pro3 --dry-run
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    profiles:
+      - standby
+
+  # ═══ MARKET GUARDIAN IA v2.0 ═══
+  market_guardian:
+    build:
+      context: .
+      dockerfile: Dockerfile.guardian
+    container_name: tradebox_market_guardian
+    volumes:
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+      - ./data:/app/data
+    environment:
+      - GUARDIAN_MODE=production
+      - ROTATION_INTERVAL=3600
+      - DEBUG_ENABLED=true
+    depends_on:
+      - freqtrade_bot1
+      - freqtrade_bot2
+      - freqtrade_bot3
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    healthcheck:
+      test: ["CMD", "python", "/app/health_check.py"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+
+  # ═══ PROMETHEUS MONITORING ═══
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: tradebox_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/rules:/etc/prometheus/rules:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--web.enable-admin-api'
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+
+  # ═══ GRAFANA DASHBOARD ═══
+  grafana:
+    image: grafana/grafana:latest
+    container_name: tradebox_grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=TradBox2025!
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+
+  # ═══ REDIS CACHE ═══
+  redis:
+    image: redis:alpine
+    container_name: tradebox_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    command: redis-server --appendonly yes --requirepass TradBox2025Redis
+
+  # ═══ API GATEWAY ═══
+  api_gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: tradebox_api
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./api:/app/api:ro
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+    environment:
+      - API_MODE=production
+      - JWT_SECRET=TradBox2025JWT_SECRET_KEY
+      - REDIS_URL=redis://tradebox_redis:6379
+    depends_on:
+      - redis
+      - freqtrade_bot1
+      - freqtrade_bot2
+      - freqtrade_bot3
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ═══ WEBHOOK RECEIVER ═══
+  webhook_receiver:
+    build:
+      context: .
+      dockerfile: Dockerfile.webhook
+    container_name: tradebox_webhook
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./webhook:/app/webhook:ro
+      - ./logs:/app/logs
+    environment:
+      - WEBHOOK_SECRET=TradBox2025_WEBHOOK_SECRET
+      - WEBHOOK_PORT=8090
+    depends_on:
+      - api_gateway
+      - market_guardian
+    restart: unless-stopped
+    networks:
+      - tradebox_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8090/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  tradebox_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  redis_data:
