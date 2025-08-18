@@ -1,0 +1,71 @@
+# Checklist complète de déploiement TradBox v2.0
+
+Suivez cette checklist exhaustive pour valider chaque étape technique et fonctionnelle du déploiement TradBox sur Raspberry Pi 4 8GB. Cochez chaque point et ajoutez vos remarques au fur et à mesure.
+
+---
+
+## 🖥️ Matériel & Préparation
+- [ ] Raspberry Pi 4 8GB, alimentation officielle vérifiée
+- [ ] Carte SD (64GB min) ou SSD externe (128GB recommandé) préparé
+- [ ] Connexion Ethernet et WiFi testée
+- [ ] Accessoires nécessaires rassemblés (câble réseau, clavier, écran si besoin)
+
+## 💾 Préparation OS & Scripts
+- [ ] Télécharger image Raspberry Pi OS Lite
+- [ ] Flasher la carte SD/SSD avec Balena Etcher/Raspberry Pi Imager
+- [ ] Copier scripts d'installation (`prepare_sd_image.sh`, `setup_duckdns.sh`, `docker-compose.yml`, etc.)
+- [ ] Vérifier intégrité des fichiers copiés
+
+## 🔥 Démarrage initial & Hotspot
+- [ ] Insérer la SD/SSD et démarrer le Pi
+- [ ] Vérifier la création hotspot WiFi "FreqtradePi-Setup"
+- [ ] Se connecter au hotspot, accéder à l'interface mobile sur `192.168.4.1`
+- [ ] Vérifier affichage et navigation sur l'interface
+
+## 🌐 Configuration réseau & sécurité
+- [ ] Configurer le WiFi domestique via l'interface mobile
+- [ ] Vérifier connexion automatique au réseau local
+- [ ] Changer le mot de passe par défaut du Pi
+- [ ] Installer les mises à jour système (`sudo apt update && sudo apt upgrade`)
+- [ ] Activer SSH si besoin
+
+## 🛠️ Installation des dépendances
+- [ ] Lancer le script `prepare_sd_image.sh` (Docker, Python3, etc.)
+- [ ] Installer paquets additionnels : docker-compose, fail2ban, certbot, etc.
+- [ ] Vérifier installation et versions des paquets
+
+## 🦆 DuckDNS & SSL
+- [ ] Exécuter `setup_duckdns.sh` avec token et domaine
+- [ ] Vérifier mise à jour IP automatique sur DuckDNS
+- [ ] Générer certificats SSL avec Let's Encrypt
+- [ ] Vérifier accès sécurisé HTTPS (`https://itradebox.duckdns.org`)
+
+## 🐳 Déploiement Docker TradBox
+- [ ] Copier/adapter fichier `docker-compose.yml` pour 6 bots
+- [ ] Lancer le stack Docker (`docker-compose up -d` ou `docker stack deploy ...`)
+- [ ] Vérifier démarrage et santé des containers
+- [ ] Accéder à l'interface Tesla-style
+
+## 📊 Monitoring & IA
+- [ ] Vérifier accès dashboard Grafana (port 3000)
+- [ ] Vérifier fonctionnement Market Guardian IA & rotation bots
+- [ ] Vérifier alertes Prometheus/Discord/email
+
+## 💾 Backup & Documentation
+- [ ] Tester la procédure de backup automatique
+- [ ] Vérifier restauration de backup
+- [ ] Accès à la documentation utilisateur et admin depuis l'interface
+
+## 🛡️ Sécurité avancée
+- [ ] Vérifier authentification JWT multi-niveaux
+- [ ] Vérifier chiffrement AES-256 des clés API
+- [ ] Vérifier renouvellement automatique SSL
+- [ ] DuckDNS : monitoring IP et logs
+
+## 🏁 Finalisation & validation
+- [ ] Tests finaux sur toutes les fonctionnalités
+- [ ] Reporter tous les bugs ou anomalies
+- [ ] Valider la livraison production
+
+---
+**À chaque étape, cochez la case, ajoutez vos notes et rapportez tout problème dans cette issue !**
