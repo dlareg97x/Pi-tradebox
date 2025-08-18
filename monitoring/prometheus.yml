@@ -1,0 +1,68 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "rules/*.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'tradebox-api'
+    static_configs:
+      - targets: ['api_gateway:8080']
+    scrape_interval: 10s
+    metrics_path: '/metrics'
+
+  - job_name: 'market-guardian'
+    static_configs:
+      - targets: ['market_guardian:8091']
+    scrape_interval: 30s
+    metrics_path: '/metrics'
+
+  - job_name: 'freqtrade-bot1'
+    static_configs:
+      - targets: ['freqtrade_bot1:8081']
+    scrape_interval: 30s
+    metrics_path: '/api/v1/metrics'
+
+  - job_name: 'freqtrade-bot2'
+    static_configs:
+      - targets: ['freqtrade_bot2:8082']
+    scrape_interval: 30s
+    metrics_path: '/api/v1/metrics'
+
+  - job_name: 'freqtrade-bot3'
+    static_configs:
+      - targets: ['freqtrade_bot3:8083']
+    scrape_interval: 30s
+    metrics_path: '/api/v1/metrics'
+
+  - job_name: 'system-metrics'
+    static_configs:
+      - targets: ['localhost:9100']
+    scrape_interval: 15s
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+    scrape_interval: 30s
+
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['nginx:9113']
+    scrape_interval: 30s
+
+  - job_name: 'webhook-receiver'
+    static_configs:
+      - targets: ['webhook_receiver:8090']
+    scrape_interval: 30s
+    metrics_path: '/metrics'

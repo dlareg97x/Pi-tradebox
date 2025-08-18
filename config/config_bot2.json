@@ -1,0 +1,102 @@
+{
+    "max_open_trades": 3,
+    "max_open_positions_per_pair": 1,
+    "stake_currency": "USDC",
+    "position_adjustment_enable": true,
+    "max_entry_position_adjustment": 4,
+    "stake_amount": 100,
+    "tradable_balance_ratio": 0.33,
+    "fiat_display_currency": "USD",
+    "dry_run": false,
+    "dry_run_wallet": 1000,
+    "cancel_open_orders_on_exit": false,
+    "trading_mode": "spot",
+    "margin_mode": "cross",
+    "unfilledtimeout": {
+        "entry": 10,
+        "exit": 10,
+        "exit_timeout_count": 0,
+        "unit": "minutes"
+    },
+    "log_level": "INFO",
+    "entry_pricing": {
+        "price_side": "other",
+        "use_order_book": true,
+        "order_book_top": 1,
+        "price_last_balance": 0.0,
+        "check_depth_of_market": {
+            "enabled": false,
+            "bids_to_ask_delta": 1
+        }
+    },
+    "exit_pricing": {
+        "price_side": "other",
+        "use_order_book": true,
+        "order_book_top": 1
+    },
+    "exchange": {
+        "name": "binance",
+        "key": "",
+        "secret": "",
+        "ccxt_config": {
+            "timeout": 60000
+        },
+        "fees": {
+            "maker": 0.001,
+            "taker": 0.001
+        },
+        "pair_whitelist": [
+            "LTC/USDC",
+            "DOGE/USDC",
+            "TRX/USDC",
+            "ENA/USDC",
+            "ONDO/USDC"
+        ],
+        "pair_blacklist": []
+    },
+    "pairlists": [
+        {
+            "method": "StaticPairList",
+            "pairs": [
+                "LTC/USDC",
+                "DOGE/USDC",
+                "TRX/USDC",
+                "ENA/USDC",
+                "ONDO/USDC"
+            ]
+        }
+    ],
+    "informative_pairs": [
+        {
+            "pairs": [
+                "BTC/USDC"
+            ],
+            "timeframes": ["1d"]
+        }
+    ],
+    "telegram": {
+        "enabled": false,
+        "token": "",
+        "chat_id": ""
+    },
+    "api_server": {
+        "enabled": true,
+        "listen_ip_address": "0.0.0.0",
+        "listen_port": 8082,
+        "verbosity": "error",
+        "enable_openapi": false,
+        "jwt_secret_key": "TradBox_Bot2_JWT_2025",
+        "ws_token": "TradBox_Bot2_WS_2025",
+        "CORS_origins": ["*"],
+        "username": "tradebox",
+        "password": "TradBox2025!"
+    },
+    "bot_name": "TradBox_Bot2_Active",
+    "initial_state": "running",
+    "force_entry_enable": true,
+    "internals": {
+        "process_throttle_secs": 5
+    },
+    "timeframe": "15m",
+    "strategy": "DCA_ARIMA_v3_pro3"
+}
